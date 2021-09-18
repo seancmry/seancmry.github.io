@@ -1,6 +1,7 @@
 /**
  * CTA → GA4 events for seanmurray.de (gtag id G-S0CFKPL3GQ).
- * Mark as key events in GA4 Admin: generate_lead, click_malt, click_contact.
+ * Mark as key events in GA4 Admin: generate_lead, click_malt, click_contact,
+ * view_f_the_ats (page fire), click_clinic.
  */
 (function () {
   function send(name, params) {
@@ -22,6 +23,12 @@
     }
     var low = abs.toLowerCase();
     var text = (anchor.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    var ftaCta = (anchor.getAttribute("data-fta-cta") || "").trim();
+    var onFta = /\/f-the-ats\/?$/i.test(location.pathname) || /\/f-the-ats\//i.test(location.pathname);
+
+    if (ftaCta === "clinic" || (onFta && low.indexOf("calendly.com") !== -1)) {
+      send("click_clinic", { link_url: abs, link_text: text || "clinic" });
+    }
 
     if (low.indexOf("mailto:") === 0) {
       return { name: "generate_lead", params: { method: "email", link_text: text } };
